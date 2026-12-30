@@ -1,0 +1,1538 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_DigitalHabit" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.55.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:collaboration id="Collaboration_DigitalHabit">
+    <bpmn:participant id="Participant_BP01" name="BP-01: Autentikasi &#38; Manajemen Akun (PRD-01)" processRef="Process_BP01_Auth" />
+    <bpmn:participant id="Participant_BP02_BP03" name="BP-02 &#38; BP-03: Pencatatan Aktivitas (Manual &#38; Timer), Break Reminder &#38; Physical Comfort Check-in (PRD-02, PRD-03, PRD-04)" processRef="Process_BP02_BP03_Activity" />
+    <bpmn:participant id="Participant_BP06" name="BP-06: Ergonomic Self-Assessment — Evaluasi Mandiri Ruang Kerja (PRD-06)" processRef="Process_BP06_Ergonomic" />
+    <bpmn:participant id="Participant_BP04_BP05" name="BP-04 &#38; BP-05: Dashboard, Riwayat Aktivitas Terpadu &#38; Ekspor Laporan PDF (PRD-05, PRD-07)" processRef="Process_BP04_BP05_DashboardHistory" />
+    <bpmn:participant id="Participant_BP07" name="BP-07: Profil Pengguna, Target Durasi Pribadi &#38; Preferensi Pengingat (PRD-08)" processRef="Process_BP07_Profile" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_BP01_Auth" name="BP-01: Autentikasi &#38; Manajemen Akun (PRD-01)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_BP01_Auth">
+      <bpmn:lane id="Lane_Process_BP01_Auth_User" name="Pengguna (Mahasiswa)">
+        <bpmn:flowNodeRef>Start_BP01</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP01_Action</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP01_Logout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP01_Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP01_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP01_ForgotEmail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP01_NewPass</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BP01_Active</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Process_BP01_Auth_System" name="Sistem Digital Habit">
+        <bpmn:flowNodeRef>ST_BP01_ClearSession</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BP01_LoggedOut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_ValReg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP01_RegValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_SaveUser</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_VerifyCreds</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP01_CredsValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_CreateSession</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_GenToken</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_ValToken</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP01_TokenValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP01_UpdatePass</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_BP01" name="Akses Aplikasi (/)">
+      <bpmn:outgoing>Flow_BP01_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="GW_BP01_Action" name="Pilih Aksi Autentikasi?">
+      <bpmn:incoming>Flow_BP01_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_02</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP01_05</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP01_06</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP01_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP01_Logout" name="Klik Tombol Logout">
+      <bpmn:incoming>Flow_BP01_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP01_Register" name="Isi Nama Lengkap, Email &#38; Password (/register)">
+      <bpmn:incoming>Flow_BP01_05</bpmn:incoming>
+      <bpmn:incoming>Flow_BP01_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP01_Login" name="Isi Email &#38; Password (/login)">
+      <bpmn:incoming>Flow_BP01_06</bpmn:incoming>
+      <bpmn:incoming>Flow_BP01_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP01_ForgotEmail" name="Masukkan Email Terdaftar (/lupa-password)">
+      <bpmn:incoming>Flow_BP01_07</bpmn:incoming>
+      <bpmn:incoming>Flow_BP01_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP01_NewPass" name="Input Password Baru via Tautan Reset">
+      <bpmn:incoming>Flow_BP01_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_BP01_Active" name="Sesi Aktif / Akun Siap Digunakan">
+      <bpmn:incoming>Flow_BP01_17</bpmn:incoming>
+      <bpmn:incoming>Flow_BP01_24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="ST_BP01_ClearSession" name="Hapus Sesi Autentikasi">
+      <bpmn:incoming>Flow_BP01_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_BP01_LoggedOut" name="Sesi Berakhir (Logout)">
+      <bpmn:incoming>Flow_BP01_04</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="ST_BP01_ValReg" name="Validasi Input &#38; Cek Email Unik (lowercase)">
+      <bpmn:incoming>Flow_BP01_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP01_RegValid" name="Valid &#38; Unik?">
+      <bpmn:incoming>Flow_BP01_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP01_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ST_BP01_SaveUser" name="Hash Password, Simpan users &#38; Default user_preferences">
+      <bpmn:incoming>Flow_BP01_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP01_VerifyCreds" name="Verifikasi Kredensial (Email &#38; Password Hash)">
+      <bpmn:incoming>Flow_BP01_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP01_CredsValid" name="Kredensial Valid?">
+      <bpmn:incoming>Flow_BP01_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP01_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ST_BP01_CreateSession" name="Buat Sesi Autentikasi &#38; Arahkan ke /dashboard">
+      <bpmn:incoming>Flow_BP01_12</bpmn:incoming>
+      <bpmn:incoming>Flow_BP01_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP01_GenToken" name="Generate &#38; Simpan Token (password_reset_tokens)">
+      <bpmn:incoming>Flow_BP01_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP01_ValToken" name="Validasi Token Reset (Belum Kedaluwarsa &#38; Belum Dipakai)">
+      <bpmn:incoming>Flow_BP01_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP01_TokenValid" name="Token Valid?">
+      <bpmn:incoming>Flow_BP01_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP01_23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ST_BP01_UpdatePass" name="Update password_hash &#38; Tandai used_at">
+      <bpmn:incoming>Flow_BP01_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP01_24</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_BP01_01" sourceRef="Start_BP01" targetRef="GW_BP01_Action" />
+    <bpmn:sequenceFlow id="Flow_BP01_02" name="Logout" sourceRef="GW_BP01_Action" targetRef="UT_BP01_Logout" />
+    <bpmn:sequenceFlow id="Flow_BP01_03" sourceRef="UT_BP01_Logout" targetRef="ST_BP01_ClearSession" />
+    <bpmn:sequenceFlow id="Flow_BP01_04" sourceRef="ST_BP01_ClearSession" targetRef="End_BP01_LoggedOut" />
+    <bpmn:sequenceFlow id="Flow_BP01_05" name="Register" sourceRef="GW_BP01_Action" targetRef="UT_BP01_Register" />
+    <bpmn:sequenceFlow id="Flow_BP01_06" name="Login" sourceRef="GW_BP01_Action" targetRef="UT_BP01_Login" />
+    <bpmn:sequenceFlow id="Flow_BP01_07" name="Lupa Password" sourceRef="GW_BP01_Action" targetRef="UT_BP01_ForgotEmail" />
+    <bpmn:sequenceFlow id="Flow_BP01_08" sourceRef="UT_BP01_Register" targetRef="ST_BP01_ValReg" />
+    <bpmn:sequenceFlow id="Flow_BP01_09" sourceRef="ST_BP01_ValReg" targetRef="GW_BP01_RegValid" />
+    <bpmn:sequenceFlow id="Flow_BP01_10" name="Tidak" sourceRef="GW_BP01_RegValid" targetRef="UT_BP01_Register" />
+    <bpmn:sequenceFlow id="Flow_BP01_11" name="Ya" sourceRef="GW_BP01_RegValid" targetRef="ST_BP01_SaveUser" />
+    <bpmn:sequenceFlow id="Flow_BP01_12" sourceRef="ST_BP01_SaveUser" targetRef="ST_BP01_CreateSession" />
+    <bpmn:sequenceFlow id="Flow_BP01_13" sourceRef="UT_BP01_Login" targetRef="ST_BP01_VerifyCreds" />
+    <bpmn:sequenceFlow id="Flow_BP01_14" sourceRef="ST_BP01_VerifyCreds" targetRef="GW_BP01_CredsValid" />
+    <bpmn:sequenceFlow id="Flow_BP01_15" name="Tidak" sourceRef="GW_BP01_CredsValid" targetRef="UT_BP01_Login" />
+    <bpmn:sequenceFlow id="Flow_BP01_16" name="Ya" sourceRef="GW_BP01_CredsValid" targetRef="ST_BP01_CreateSession" />
+    <bpmn:sequenceFlow id="Flow_BP01_17" name="Sesi Dibuat" sourceRef="ST_BP01_CreateSession" targetRef="End_BP01_Active" />
+    <bpmn:sequenceFlow id="Flow_BP01_18" sourceRef="UT_BP01_ForgotEmail" targetRef="ST_BP01_GenToken" />
+    <bpmn:sequenceFlow id="Flow_BP01_19" sourceRef="ST_BP01_GenToken" targetRef="UT_BP01_NewPass" />
+    <bpmn:sequenceFlow id="Flow_BP01_20" sourceRef="UT_BP01_NewPass" targetRef="ST_BP01_ValToken" />
+    <bpmn:sequenceFlow id="Flow_BP01_21" sourceRef="ST_BP01_ValToken" targetRef="GW_BP01_TokenValid" />
+    <bpmn:sequenceFlow id="Flow_BP01_22" name="Tidak (Minta Ulang)" sourceRef="GW_BP01_TokenValid" targetRef="UT_BP01_ForgotEmail" />
+    <bpmn:sequenceFlow id="Flow_BP01_23" name="Ya" sourceRef="GW_BP01_TokenValid" targetRef="ST_BP01_UpdatePass" />
+    <bpmn:sequenceFlow id="Flow_BP01_24" name="Password Diperbarui" sourceRef="ST_BP01_UpdatePass" targetRef="End_BP01_Active" />
+  </bpmn:process>
+  <bpmn:process id="Process_BP02_BP03_Activity" name="BP-02 &#38; BP-03: Pencatatan Aktivitas (Manual &#38; Timer), Break Reminder &#38; Physical Comfort Check-in (PRD-02, PRD-03, PRD-04)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_BP02_BP03_Activity">
+      <bpmn:lane id="Lane_Process_BP02_BP03_Activity_User" name="Pengguna (Mahasiswa)">
+        <bpmn:flowNodeRef>Start_BP02</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP02_Mode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP02_Manual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP02_TimerSetup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP02_RunSession</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP02_SessionEvent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP02_Recovery</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP02_RecoveryChoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP03_Respond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP02_Finish</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP04_Checkin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP04_FillCheckin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BP02_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Process_BP02_BP03_Activity_System" name="Sistem Digital Habit">
+        <bpmn:flowNodeRef>ST_BP02_ValManual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP02_ManualValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP02_StartTimer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ICE_BP03_Timer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP03_LogReminder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP02_CalcDur</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP02_SaveActivity</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP04_SaveCheckin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP02_RefreshDash</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_BP02" name="Buka Menu Input Aktivitas">
+      <bpmn:outgoing>Flow_BP02_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="GW_BP02_Mode" name="Pilih Mode Pencatatan?">
+      <bpmn:incoming>Flow_BP02_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_02</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP02_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP02_Manual" name="Input Manual: Kategori, Perangkat, Durasi (Jam/Menit), Tanggal &#38; Catatan">
+      <bpmn:incoming>Flow_BP02_02</bpmn:incoming>
+      <bpmn:incoming>Flow_BP02_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP02_TimerSetup" name="Pilih Kategori, Perangkat, Catatan &#38; Klik Mulai Sesi">
+      <bpmn:incoming>Flow_BP02_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP02_RunSession" name="Jalankan Aktivitas (Opsional: Pause / Resume)">
+      <bpmn:incoming>Flow_BP02_09</bpmn:incoming>
+      <bpmn:incoming>Flow_BP02_13</bpmn:incoming>
+      <bpmn:incoming>Flow_BP02_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_BP02_SessionEvent" name="Kejadian Selama Sesi?">
+      <bpmn:incoming>Flow_BP02_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP02_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP02_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP02_Recovery" name="Modal Pemulihan Sesi Tertunda (via Heartbeat saat Tab Dibuka Kembali)">
+      <bpmn:incoming>Flow_BP02_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_BP02_RecoveryChoice" name="Pilihan Pemulihan?">
+      <bpmn:incoming>Flow_BP02_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP02_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP03_Respond" name="Respons Pengingat: Sudah Istirahat / Tunda / Lewati">
+      <bpmn:incoming>Flow_BP02_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_17</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP02_Finish" name="Klik Akhiri Sesi">
+      <bpmn:incoming>Flow_BP02_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_BP04_Checkin" name="Ingin Isi Physical Comfort Check-in?">
+      <bpmn:incoming>Flow_BP02_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_23</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP02_26</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP04_FillCheckin" name="Isi Skala Keluhan (0-3): Mata, Leher, Punggung &#38; Catatan Opsional">
+      <bpmn:incoming>Flow_BP02_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_24</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_BP02_Done" name="Aktivitas Tercatat &#38; Dashboard Terbarui">
+      <bpmn:incoming>Flow_BP02_27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="ST_BP02_ValManual" name="Validasi Input Manual (Durasi &#62; 0, Tanggal &#60;= Hari Ini)">
+      <bpmn:incoming>Flow_BP02_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP02_ManualValid" name="Input Valid?">
+      <bpmn:incoming>Flow_BP02_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_05</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP02_06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ST_BP02_StartTimer" name="Catat started_at, Status ACTIVE &#38; Jalankan Heartbeat">
+      <bpmn:incoming>Flow_BP02_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="ICE_BP03_Timer" name="Interval Pengingat Tercapai (Tab Aktif)">
+      <bpmn:incoming>Flow_BP02_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_16</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDef_ICE_BP03_Timer" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="ST_BP03_LogReminder" name="Simpan Log Respons ke break_reminders (COMPLETED/SNOOZED/SKIPPED/IGNORED)">
+      <bpmn:incoming>Flow_BP02_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP02_CalcDur" name="Hitung Durasi Bersih: max(0, (ended_at - started_at) - paused_seconds)">
+      <bpmn:incoming>Flow_BP02_14</bpmn:incoming>
+      <bpmn:incoming>Flow_BP02_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP02_SaveActivity" name="Simpan Aktivitas ke screen_activities (status = COMPLETED)">
+      <bpmn:incoming>Flow_BP02_06</bpmn:incoming>
+      <bpmn:incoming>Flow_BP02_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP04_SaveCheckin" name="Validasi Skala (0-3) &#38; Simpan ke physical_comfort_checkins (1:0..1)">
+      <bpmn:incoming>Flow_BP02_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_25</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP02_RefreshDash" name="Agregasi Ulang Dashboard &#38; Riwayat">
+      <bpmn:incoming>Flow_BP02_25</bpmn:incoming>
+      <bpmn:incoming>Flow_BP02_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP02_27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_BP02_01" sourceRef="Start_BP02" targetRef="GW_BP02_Mode" />
+    <bpmn:sequenceFlow id="Flow_BP02_02" name="Input Manual" sourceRef="GW_BP02_Mode" targetRef="UT_BP02_Manual" />
+    <bpmn:sequenceFlow id="Flow_BP02_03" sourceRef="UT_BP02_Manual" targetRef="ST_BP02_ValManual" />
+    <bpmn:sequenceFlow id="Flow_BP02_04" sourceRef="ST_BP02_ValManual" targetRef="GW_BP02_ManualValid" />
+    <bpmn:sequenceFlow id="Flow_BP02_05" name="Tidak" sourceRef="GW_BP02_ManualValid" targetRef="UT_BP02_Manual" />
+    <bpmn:sequenceFlow id="Flow_BP02_06" name="Ya (MANUAL)" sourceRef="GW_BP02_ManualValid" targetRef="ST_BP02_SaveActivity" />
+    <bpmn:sequenceFlow id="Flow_BP02_07" name="Mode Timer" sourceRef="GW_BP02_Mode" targetRef="UT_BP02_TimerSetup" />
+    <bpmn:sequenceFlow id="Flow_BP02_08" sourceRef="UT_BP02_TimerSetup" targetRef="ST_BP02_StartTimer" />
+    <bpmn:sequenceFlow id="Flow_BP02_09" sourceRef="ST_BP02_StartTimer" targetRef="UT_BP02_RunSession" />
+    <bpmn:sequenceFlow id="Flow_BP02_10" sourceRef="UT_BP02_RunSession" targetRef="GW_BP02_SessionEvent" />
+    <bpmn:sequenceFlow id="Flow_BP02_11" name="Tab Tertutup" sourceRef="GW_BP02_SessionEvent" targetRef="UT_BP02_Recovery" />
+    <bpmn:sequenceFlow id="Flow_BP02_12" sourceRef="UT_BP02_Recovery" targetRef="GW_BP02_RecoveryChoice" />
+    <bpmn:sequenceFlow id="Flow_BP02_13" name="Lanjutkan (+paused_seconds)" sourceRef="GW_BP02_RecoveryChoice" targetRef="UT_BP02_RunSession" />
+    <bpmn:sequenceFlow id="Flow_BP02_14" name="Akhiri di Waktu Jeda" sourceRef="GW_BP02_RecoveryChoice" targetRef="ST_BP02_CalcDur" />
+    <bpmn:sequenceFlow id="Flow_BP02_15" name="Interval Tercapai" sourceRef="GW_BP02_SessionEvent" targetRef="ICE_BP03_Timer" />
+    <bpmn:sequenceFlow id="Flow_BP02_16" sourceRef="ICE_BP03_Timer" targetRef="UT_BP03_Respond" />
+    <bpmn:sequenceFlow id="Flow_BP02_17" sourceRef="UT_BP03_Respond" targetRef="ST_BP03_LogReminder" />
+    <bpmn:sequenceFlow id="Flow_BP02_18" name="Lanjut Sesi / Snooze" sourceRef="ST_BP03_LogReminder" targetRef="UT_BP02_RunSession" />
+    <bpmn:sequenceFlow id="Flow_BP02_19" name="Akhiri Sesi" sourceRef="GW_BP02_SessionEvent" targetRef="UT_BP02_Finish" />
+    <bpmn:sequenceFlow id="Flow_BP02_20" sourceRef="UT_BP02_Finish" targetRef="ST_BP02_CalcDur" />
+    <bpmn:sequenceFlow id="Flow_BP02_21" sourceRef="ST_BP02_CalcDur" targetRef="ST_BP02_SaveActivity" />
+    <bpmn:sequenceFlow id="Flow_BP02_22" sourceRef="ST_BP02_SaveActivity" targetRef="GW_BP04_Checkin" />
+    <bpmn:sequenceFlow id="Flow_BP02_23" name="Ya" sourceRef="GW_BP04_Checkin" targetRef="UT_BP04_FillCheckin" />
+    <bpmn:sequenceFlow id="Flow_BP02_24" sourceRef="UT_BP04_FillCheckin" targetRef="ST_BP04_SaveCheckin" />
+    <bpmn:sequenceFlow id="Flow_BP02_25" sourceRef="ST_BP04_SaveCheckin" targetRef="ST_BP02_RefreshDash" />
+    <bpmn:sequenceFlow id="Flow_BP02_26" name="Tidak / Lewati" sourceRef="GW_BP04_Checkin" targetRef="ST_BP02_RefreshDash" />
+    <bpmn:sequenceFlow id="Flow_BP02_27" sourceRef="ST_BP02_RefreshDash" targetRef="End_BP02_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_BP06_Ergonomic" name="BP-06: Ergonomic Self-Assessment — Evaluasi Mandiri Ruang Kerja (PRD-06)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_BP06_Ergonomic">
+      <bpmn:lane id="Lane_Process_BP06_Ergonomic_User" name="Pengguna (Mahasiswa)">
+        <bpmn:flowNodeRef>Start_BP06</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP06_Action</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP06_NewAssess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP06_EditDel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BP06_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Process_BP06_Ergonomic_System" name="Sistem Digital Habit">
+        <bpmn:flowNodeRef>ST_BP06_Load</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP06_SaveNew</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP06_UpdDel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP06_Refresh</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_BP06" name="Buka Menu Ergonomi (/ergonomi)">
+      <bpmn:outgoing>Flow_BP06_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="ST_BP06_Load" name="Muat Status Penilaian Terakhir &#38; Riwayat Ergonomi">
+      <bpmn:incoming>Flow_BP06_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP06_Action" name="Pilih Aksi Ergonomi?">
+      <bpmn:incoming>Flow_BP06_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_03</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP06_04</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP06_NewAssess" name="Isi 8 Item Checklist Ergonomi (OSHA) &#38; Catatan Opsional, Klik Simpan">
+      <bpmn:incoming>Flow_BP06_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP06_EditDel" name="Perbarui Item/Catatan atau Hapus Entri Riwayat (Konfirmasi)">
+      <bpmn:incoming>Flow_BP06_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="ST_BP06_SaveNew" name="Hitung applied_count (0-8) &#38; Simpan ke ergonomic_assessments">
+      <bpmn:incoming>Flow_BP06_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP06_UpdDel" name="Update / Hapus Entri di ergonomic_assessments">
+      <bpmn:incoming>Flow_BP06_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP06_Refresh" name="Perbarui Item Belum Diterapkan, Riwayat &#38; Ringkasan Dashboard">
+      <bpmn:incoming>Flow_BP06_07</bpmn:incoming>
+      <bpmn:incoming>Flow_BP06_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP06_09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_BP06_Done" name="Evaluasi Ergonomi Tersimpan / Diperbarui">
+      <bpmn:incoming>Flow_BP06_09</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_BP06_01" sourceRef="Start_BP06" targetRef="ST_BP06_Load" />
+    <bpmn:sequenceFlow id="Flow_BP06_02" sourceRef="ST_BP06_Load" targetRef="GW_BP06_Action" />
+    <bpmn:sequenceFlow id="Flow_BP06_03" name="Evaluasi Baru" sourceRef="GW_BP06_Action" targetRef="UT_BP06_NewAssess" />
+    <bpmn:sequenceFlow id="Flow_BP06_04" name="Kelola Riwayat" sourceRef="GW_BP06_Action" targetRef="UT_BP06_EditDel" />
+    <bpmn:sequenceFlow id="Flow_BP06_05" sourceRef="UT_BP06_NewAssess" targetRef="ST_BP06_SaveNew" />
+    <bpmn:sequenceFlow id="Flow_BP06_06" sourceRef="UT_BP06_EditDel" targetRef="ST_BP06_UpdDel" />
+    <bpmn:sequenceFlow id="Flow_BP06_07" sourceRef="ST_BP06_SaveNew" targetRef="ST_BP06_Refresh" />
+    <bpmn:sequenceFlow id="Flow_BP06_08" sourceRef="ST_BP06_UpdDel" targetRef="ST_BP06_Refresh" />
+    <bpmn:sequenceFlow id="Flow_BP06_09" sourceRef="ST_BP06_Refresh" targetRef="End_BP06_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_BP04_BP05_DashboardHistory" name="BP-04 &#38; BP-05: Dashboard, Riwayat Aktivitas Terpadu &#38; Ekspor Laporan PDF (PRD-05, PRD-07)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_BP04_BP05_DashboardHistory">
+      <bpmn:lane id="Lane_Process_BP04_BP05_DashboardHistory_User" name="Pengguna (Mahasiswa)">
+        <bpmn:flowNodeRef>Start_BP04</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP04_Page</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP04_Period</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP05_Filter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP05_Action</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP05_Detail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP05_EditDel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP05_PDF</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BP04_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Process_BP04_BP05_DashboardHistory_System" name="Sistem Digital Habit">
+        <bpmn:flowNodeRef>ST_BP04_Agg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP05_LoadList</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP05_LoadDetail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP05_SaveEditDel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP05_GenPDF</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP04_Merge</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_BP04" name="Buka Menu Dashboard / Riwayat">
+      <bpmn:outgoing>Flow_BP04_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="GW_BP04_Page" name="Pilih Halaman?">
+      <bpmn:incoming>Flow_BP04_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_02</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP04_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP04_Period" name="Pilih Periode Dashboard (Harian / Mingguan / Bulanan)">
+      <bpmn:incoming>Flow_BP04_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP05_Filter" name="Cari &#38; Filter Riwayat (Kategori, Perangkat, Rentang Tanggal, Urutkan)">
+      <bpmn:incoming>Flow_BP04_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_BP05_Action" name="Aksi pada Riwayat?">
+      <bpmn:incoming>Flow_BP04_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_08</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP04_09</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP04_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP05_Detail" name="Buka Detail Aktivitas (/riwayat/[id])">
+      <bpmn:incoming>Flow_BP04_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP05_EditDel" name="Edit atau Hapus Catatan Aktivitas (Konfirmasi)">
+      <bpmn:incoming>Flow_BP04_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP05_PDF" name="Klik Ekspor Laporan PDF">
+      <bpmn:incoming>Flow_BP04_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_BP04_Done" name="Data Ditampilkan / PDF Terunduh">
+      <bpmn:incoming>Flow_BP04_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="ST_BP04_Agg" name="Agregasi screen_activities, Bandingkan Target Pribadi &#38; Cek Ambang Minimum Insight">
+      <bpmn:incoming>Flow_BP04_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP05_LoadList" name="Ambil Data Terpadu (MANUAL &#38; TIMER) dari screen_activities">
+      <bpmn:incoming>Flow_BP04_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP05_LoadDetail" name="Muat Detail Aktivitas, Log Pengingat &#38; Check-in Terkait">
+      <bpmn:incoming>Flow_BP04_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP05_SaveEditDel" name="Validasi &#38; Update/Hapus screen_activities (Cascade) + Agregasi Ulang">
+      <bpmn:incoming>Flow_BP04_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP05_GenPDF" name="Generate File PDF (Statistik, Distribusi &#38; Rincian Durasi Seragam)">
+      <bpmn:incoming>Flow_BP04_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP04_Merge">
+      <bpmn:incoming>Flow_BP04_04</bpmn:incoming>
+      <bpmn:incoming>Flow_BP04_14</bpmn:incoming>
+      <bpmn:incoming>Flow_BP04_15</bpmn:incoming>
+      <bpmn:incoming>Flow_BP04_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP04_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_BP04_01" sourceRef="Start_BP04" targetRef="GW_BP04_Page" />
+    <bpmn:sequenceFlow id="Flow_BP04_02" name="Dashboard" sourceRef="GW_BP04_Page" targetRef="UT_BP04_Period" />
+    <bpmn:sequenceFlow id="Flow_BP04_03" sourceRef="UT_BP04_Period" targetRef="ST_BP04_Agg" />
+    <bpmn:sequenceFlow id="Flow_BP04_04" name="Tampilkan KPI &#38; Grafik" sourceRef="ST_BP04_Agg" targetRef="GW_BP04_Merge" />
+    <bpmn:sequenceFlow id="Flow_BP04_05" name="Riwayat" sourceRef="GW_BP04_Page" targetRef="UT_BP05_Filter" />
+    <bpmn:sequenceFlow id="Flow_BP04_06" sourceRef="UT_BP05_Filter" targetRef="ST_BP05_LoadList" />
+    <bpmn:sequenceFlow id="Flow_BP04_07" sourceRef="ST_BP05_LoadList" targetRef="GW_BP05_Action" />
+    <bpmn:sequenceFlow id="Flow_BP04_08" name="Lihat Detail" sourceRef="GW_BP05_Action" targetRef="UT_BP05_Detail" />
+    <bpmn:sequenceFlow id="Flow_BP04_09" name="Edit / Hapus" sourceRef="GW_BP05_Action" targetRef="UT_BP05_EditDel" />
+    <bpmn:sequenceFlow id="Flow_BP04_10" name="Ekspor PDF" sourceRef="GW_BP05_Action" targetRef="UT_BP05_PDF" />
+    <bpmn:sequenceFlow id="Flow_BP04_11" sourceRef="UT_BP05_Detail" targetRef="ST_BP05_LoadDetail" />
+    <bpmn:sequenceFlow id="Flow_BP04_12" sourceRef="UT_BP05_EditDel" targetRef="ST_BP05_SaveEditDel" />
+    <bpmn:sequenceFlow id="Flow_BP04_13" sourceRef="UT_BP05_PDF" targetRef="ST_BP05_GenPDF" />
+    <bpmn:sequenceFlow id="Flow_BP04_14" sourceRef="ST_BP05_LoadDetail" targetRef="GW_BP04_Merge" />
+    <bpmn:sequenceFlow id="Flow_BP04_15" sourceRef="ST_BP05_SaveEditDel" targetRef="GW_BP04_Merge" />
+    <bpmn:sequenceFlow id="Flow_BP04_16" sourceRef="ST_BP05_GenPDF" targetRef="GW_BP04_Merge" />
+    <bpmn:sequenceFlow id="Flow_BP04_17" sourceRef="GW_BP04_Merge" targetRef="End_BP04_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_BP07_Profile" name="BP-07: Profil Pengguna, Target Durasi Pribadi &#38; Preferensi Pengingat (PRD-08)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_BP07_Profile">
+      <bpmn:lane id="Lane_Process_BP07_Profile_User" name="Pengguna (Mahasiswa)">
+        <bpmn:flowNodeRef>Start_BP07</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP07_Section</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP07_EditProfile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP07_EditPrefs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UT_BP07_ResetDefault</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BP07_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Process_BP07_Profile_System" name="Sistem Digital Habit">
+        <bpmn:flowNodeRef>ST_BP07_Load</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP07_ValProfile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP07_ProfValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP07_SaveProfile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP07_ValPrefs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BP07_PrefsValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP07_ResetDB</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_BP07_ApplyPrefs</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_BP07" name="Buka Menu Profil (/profil)">
+      <bpmn:outgoing>Flow_BP07_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="ST_BP07_Load" name="Muat Data Profil (users) &#38; Preferensi (user_preferences)">
+      <bpmn:incoming>Flow_BP07_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP07_Section" name="Pilih Bagian Pengaturan?">
+      <bpmn:incoming>Flow_BP07_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_03</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP07_04</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP07_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_BP07_EditProfile" name="Ubah Nama, Foto Profil (&#60;= 1MB) / Tema Banner &#38; Klik Simpan Profil">
+      <bpmn:incoming>Flow_BP07_03</bpmn:incoming>
+      <bpmn:incoming>Flow_BP07_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP07_EditPrefs" name="Atur Target Durasi Harian &#38; Interval Pengingat (20-20-20, Peregangan, Snooze, Suara)">
+      <bpmn:incoming>Flow_BP07_04</bpmn:incoming>
+      <bpmn:incoming>Flow_BP07_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UT_BP07_ResetDefault" name="Klik Reset ke Default &#38; Konfirmasi">
+      <bpmn:incoming>Flow_BP07_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_BP07_Done" name="Profil / Preferensi Berhasil Diperbarui">
+      <bpmn:incoming>Flow_BP07_10</bpmn:incoming>
+      <bpmn:incoming>Flow_BP07_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="ST_BP07_ValProfile" name="Validasi Nama &#38; Format/Ukuran Foto (JPG/PNG/WEBP &#60;= 1MB)">
+      <bpmn:incoming>Flow_BP07_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP07_ProfValid" name="Profil Valid?">
+      <bpmn:incoming>Flow_BP07_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_08</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP07_09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ST_BP07_SaveProfile" name="Simpan Perubahan ke Tabel users (Simpan Eksplisit)">
+      <bpmn:incoming>Flow_BP07_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP07_ValPrefs" name="Validasi Target &#38; Interval (&#62; 0 Menit)">
+      <bpmn:incoming>Flow_BP07_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_BP07_PrefsValid" name="Nilai Valid?">
+      <bpmn:incoming>Flow_BP07_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_BP07_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ST_BP07_ResetDB" name="Siapkan Nilai Bawaan Preferensi (Tanpa Ubah Profil)">
+      <bpmn:incoming>Flow_BP07_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ST_BP07_ApplyPrefs" name="Auto-Save ke user_preferences &#38; Terapkan pada Dashboard &#38; Mode Timer">
+      <bpmn:incoming>Flow_BP07_14</bpmn:incoming>
+      <bpmn:incoming>Flow_BP07_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_BP07_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_BP07_01" sourceRef="Start_BP07" targetRef="ST_BP07_Load" />
+    <bpmn:sequenceFlow id="Flow_BP07_02" sourceRef="ST_BP07_Load" targetRef="GW_BP07_Section" />
+    <bpmn:sequenceFlow id="Flow_BP07_03" name="Edit Profil" sourceRef="GW_BP07_Section" targetRef="UT_BP07_EditProfile" />
+    <bpmn:sequenceFlow id="Flow_BP07_04" name="Target &#38; Pengingat (Auto-Save)" sourceRef="GW_BP07_Section" targetRef="UT_BP07_EditPrefs" />
+    <bpmn:sequenceFlow id="Flow_BP07_05" name="Reset Default" sourceRef="GW_BP07_Section" targetRef="UT_BP07_ResetDefault" />
+    <bpmn:sequenceFlow id="Flow_BP07_06" sourceRef="UT_BP07_EditProfile" targetRef="ST_BP07_ValProfile" />
+    <bpmn:sequenceFlow id="Flow_BP07_07" sourceRef="ST_BP07_ValProfile" targetRef="GW_BP07_ProfValid" />
+    <bpmn:sequenceFlow id="Flow_BP07_08" name="Tidak" sourceRef="GW_BP07_ProfValid" targetRef="UT_BP07_EditProfile" />
+    <bpmn:sequenceFlow id="Flow_BP07_09" name="Ya" sourceRef="GW_BP07_ProfValid" targetRef="ST_BP07_SaveProfile" />
+    <bpmn:sequenceFlow id="Flow_BP07_10" sourceRef="ST_BP07_SaveProfile" targetRef="End_BP07_Done" />
+    <bpmn:sequenceFlow id="Flow_BP07_11" sourceRef="UT_BP07_EditPrefs" targetRef="ST_BP07_ValPrefs" />
+    <bpmn:sequenceFlow id="Flow_BP07_12" sourceRef="ST_BP07_ValPrefs" targetRef="GW_BP07_PrefsValid" />
+    <bpmn:sequenceFlow id="Flow_BP07_13" name="Tidak" sourceRef="GW_BP07_PrefsValid" targetRef="UT_BP07_EditPrefs" />
+    <bpmn:sequenceFlow id="Flow_BP07_14" name="Ya (Auto-Save)" sourceRef="GW_BP07_PrefsValid" targetRef="ST_BP07_ApplyPrefs" />
+    <bpmn:sequenceFlow id="Flow_BP07_15" sourceRef="UT_BP07_ResetDefault" targetRef="ST_BP07_ResetDB" />
+    <bpmn:sequenceFlow id="Flow_BP07_16" sourceRef="ST_BP07_ResetDB" targetRef="ST_BP07_ApplyPrefs" />
+    <bpmn:sequenceFlow id="Flow_BP07_17" sourceRef="ST_BP07_ApplyPrefs" targetRef="End_BP07_Done" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DigitalHabit">
+    <bpmndi:BPMNPlane id="BPMNPlane_DigitalHabit" bpmnElement="Collaboration_DigitalHabit">
+      <bpmndi:BPMNShape id="Participant_BP01_di" bpmnElement="Participant_BP01" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1980" height="740" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP01_Auth_System_di" bpmnElement="Lane_Process_BP01_Auth_System" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1950" height="400" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP01_Auth_User_di" bpmnElement="Lane_Process_BP01_Auth_User" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1950" height="340" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_BP01_di" bpmnElement="Start_BP01">
+        <dc:Bounds x="265" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="228" y="168" width="110" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP01_Action_di" bpmnElement="GW_BP01_Action" isMarkerVisible="true">
+        <dc:Bounds x="410" y="205" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="308" y="251" width="96" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP01_Logout_di" bpmnElement="UT_BP01_Logout">
+        <dc:Bounds x="367" y="315" width="136" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP01_Register_di" bpmnElement="UT_BP01_Register">
+        <dc:Bounds x="590" y="190" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP01_Login_di" bpmnElement="UT_BP01_Login">
+        <dc:Bounds x="910" y="190" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP01_ForgotEmail_di" bpmnElement="UT_BP01_ForgotEmail">
+        <dc:Bounds x="1260" y="190" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP01_NewPass_di" bpmnElement="UT_BP01_NewPass">
+        <dc:Bounds x="1570" y="190" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BP01_Active_di" bpmnElement="End_BP01_Active">
+        <dc:Bounds x="1980" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1932" y="168" width="131" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_ClearSession_di" bpmnElement="ST_BP01_ClearSession">
+        <dc:Bounds x="367" y="465" width="136" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BP01_LoggedOut_di" bpmnElement="End_BP01_LoggedOut">
+        <dc:Bounds x="417" y="592" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="383" y="636" width="103" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_ValReg_di" bpmnElement="ST_BP01_ValReg">
+        <dc:Bounds x="590" y="465" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP01_RegValid_di" bpmnElement="GW_BP01_RegValid" isMarkerVisible="true">
+        <dc:Bounds x="640" y="585" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="698" y="592" width="62" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_SaveUser_di" bpmnElement="ST_BP01_SaveUser">
+        <dc:Bounds x="590" y="680" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_VerifyCreds_di" bpmnElement="ST_BP01_VerifyCreds">
+        <dc:Bounds x="910" y="465" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP01_CredsValid_di" bpmnElement="GW_BP01_CredsValid" isMarkerVisible="true">
+        <dc:Bounds x="960" y="585" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="592" width="82" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_CreateSession_di" bpmnElement="ST_BP01_CreateSession">
+        <dc:Bounds x="910" y="680" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_GenToken_di" bpmnElement="ST_BP01_GenToken">
+        <dc:Bounds x="1260" y="465" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_ValToken_di" bpmnElement="ST_BP01_ValToken">
+        <dc:Bounds x="1570" y="465" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP01_TokenValid_di" bpmnElement="GW_BP01_TokenValid" isMarkerVisible="true">
+        <dc:Bounds x="1620" y="585" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1678" y="592" width="62" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP01_UpdatePass_di" bpmnElement="ST_BP01_UpdatePass">
+        <dc:Bounds x="1570" y="680" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_BP01_01_di" bpmnElement="Flow_BP01_01">
+        <di:waypoint x="301" y="230" />
+        <di:waypoint x="410" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_02_di" bpmnElement="Flow_BP01_02">
+        <di:waypoint x="435" y="255" />
+        <di:waypoint x="435" y="315" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="442" y="273" width="46" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_03_di" bpmnElement="Flow_BP01_03">
+        <di:waypoint x="435" y="395" />
+        <di:waypoint x="435" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_04_di" bpmnElement="Flow_BP01_04">
+        <di:waypoint x="435" y="545" />
+        <di:waypoint x="435" y="592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_05_di" bpmnElement="Flow_BP01_05">
+        <di:waypoint x="460" y="230" />
+        <di:waypoint x="510" y="230" />
+        <di:waypoint x="510" y="160" />
+        <di:waypoint x="665" y="160" />
+        <di:waypoint x="665" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="558" y="138" width="58" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_06_di" bpmnElement="Flow_BP01_06">
+        <di:waypoint x="435" y="205" />
+        <di:waypoint x="435" y="132" />
+        <di:waypoint x="985" y="132" />
+        <di:waypoint x="985" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="810" y="110" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_07_di" bpmnElement="Flow_BP01_07">
+        <di:waypoint x="435" y="205" />
+        <di:waypoint x="435" y="104" />
+        <di:waypoint x="1335" y="104" />
+        <di:waypoint x="1335" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1081" y="82" width="88" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_08_di" bpmnElement="Flow_BP01_08">
+        <di:waypoint x="665" y="270" />
+        <di:waypoint x="665" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_09_di" bpmnElement="Flow_BP01_09">
+        <di:waypoint x="665" y="545" />
+        <di:waypoint x="665" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_10_di" bpmnElement="Flow_BP01_10">
+        <di:waypoint x="640" y="610" />
+        <di:waypoint x="550" y="610" />
+        <di:waypoint x="550" y="230" />
+        <di:waypoint x="590" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="506" y="412" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_11_di" bpmnElement="Flow_BP01_11">
+        <di:waypoint x="665" y="635" />
+        <di:waypoint x="665" y="680" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="661" y="647" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_12_di" bpmnElement="Flow_BP01_12">
+        <di:waypoint x="740" y="720" />
+        <di:waypoint x="910" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_13_di" bpmnElement="Flow_BP01_13">
+        <di:waypoint x="985" y="270" />
+        <di:waypoint x="985" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_14_di" bpmnElement="Flow_BP01_14">
+        <di:waypoint x="985" y="545" />
+        <di:waypoint x="985" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_15_di" bpmnElement="Flow_BP01_15">
+        <di:waypoint x="960" y="610" />
+        <di:waypoint x="860" y="610" />
+        <di:waypoint x="860" y="230" />
+        <di:waypoint x="910" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="816" y="412" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_16_di" bpmnElement="Flow_BP01_16">
+        <di:waypoint x="985" y="635" />
+        <di:waypoint x="985" y="680" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="981" y="647" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_17_di" bpmnElement="Flow_BP01_17">
+        <di:waypoint x="985" y="760" />
+        <di:waypoint x="985" y="792" />
+        <di:waypoint x="1998" y="792" />
+        <di:waypoint x="1998" y="248" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1453" y="770" width="76" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_18_di" bpmnElement="Flow_BP01_18">
+        <di:waypoint x="1335" y="270" />
+        <di:waypoint x="1335" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_19_di" bpmnElement="Flow_BP01_19">
+        <di:waypoint x="1410" y="505" />
+        <di:waypoint x="1485" y="505" />
+        <di:waypoint x="1485" y="230" />
+        <di:waypoint x="1570" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_20_di" bpmnElement="Flow_BP01_20">
+        <di:waypoint x="1645" y="270" />
+        <di:waypoint x="1645" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_21_di" bpmnElement="Flow_BP01_21">
+        <di:waypoint x="1645" y="545" />
+        <di:waypoint x="1645" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_22_di" bpmnElement="Flow_BP01_22">
+        <di:waypoint x="1620" y="610" />
+        <di:waypoint x="1200" y="610" />
+        <di:waypoint x="1200" y="230" />
+        <di:waypoint x="1260" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1348" y="588" width="124" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_23_di" bpmnElement="Flow_BP01_23">
+        <di:waypoint x="1645" y="635" />
+        <di:waypoint x="1645" y="680" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1641" y="647" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP01_24_di" bpmnElement="Flow_BP01_24">
+        <di:waypoint x="1720" y="720" />
+        <di:waypoint x="1880" y="720" />
+        <di:waypoint x="1880" y="230" />
+        <di:waypoint x="1980" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1880" y="447" width="124" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_BP02_BP03_di" bpmnElement="Participant_BP02_BP03" isHorizontal="true">
+        <dc:Bounds x="140" y="910" width="2520" height="790" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP02_BP03_Activity_System_di" bpmnElement="Lane_Process_BP02_BP03_Activity_System" isHorizontal="true">
+        <dc:Bounds x="170" y="1320" width="2490" height="380" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP02_BP03_Activity_User_di" bpmnElement="Lane_Process_BP02_BP03_Activity_User" isHorizontal="true">
+        <dc:Bounds x="170" y="910" width="2490" height="410" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_BP02_di" bpmnElement="Start_BP02">
+        <dc:Bounds x="265" y="1107" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="224" y="1063" width="117" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP02_Mode_di" bpmnElement="GW_BP02_Mode" isMarkerVisible="true">
+        <dc:Bounds x="410" y="1100" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="315" y="1146" width="89" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP02_Manual_di" bpmnElement="UT_BP02_Manual">
+        <dc:Bounds x="550" y="1205" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP02_TimerSetup_di" bpmnElement="UT_BP02_TimerSetup">
+        <dc:Bounds x="790" y="1085" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP02_RunSession_di" bpmnElement="UT_BP02_RunSession">
+        <dc:Bounds x="1020" y="1085" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP02_SessionEvent_di" bpmnElement="GW_BP02_SessionEvent" isMarkerVisible="true">
+        <dc:Bounds x="1240" y="1100" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1280" y="1058" width="96" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP02_Recovery_di" bpmnElement="UT_BP02_Recovery">
+        <dc:Bounds x="1350" y="965" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP02_RecoveryChoice_di" bpmnElement="GW_BP02_RecoveryChoice" isMarkerVisible="true">
+        <dc:Bounds x="1580" y="980" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1564" y="1038" width="82" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP03_Respond_di" bpmnElement="UT_BP03_Respond">
+        <dc:Bounds x="1390" y="1205" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP02_Finish_di" bpmnElement="UT_BP02_Finish">
+        <dc:Bounds x="1715" y="1085" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP04_Checkin_di" bpmnElement="GW_BP04_Checkin" isMarkerVisible="true">
+        <dc:Bounds x="2040" y="1100" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2098" y="1107" width="138" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP04_FillCheckin_di" bpmnElement="UT_BP04_FillCheckin">
+        <dc:Bounds x="2190" y="975" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BP02_Done_di" bpmnElement="End_BP02_Done">
+        <dc:Bounds x="2520" y="1107" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2466" y="1063" width="144" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP02_ValManual_di" bpmnElement="ST_BP02_ValManual">
+        <dc:Bounds x="550" y="1365" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP02_ManualValid_di" bpmnElement="GW_BP02_ManualValid" isMarkerVisible="true">
+        <dc:Bounds x="605" y="1505" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="663" y="1512" width="62" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP02_StartTimer_di" bpmnElement="ST_BP02_StartTimer">
+        <dc:Bounds x="790" y="1365" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ICE_BP03_Timer_di" bpmnElement="ICE_BP03_Timer">
+        <dc:Bounds x="1247" y="1387" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1193" y="1431" width="144" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP03_LogReminder_di" bpmnElement="ST_BP03_LogReminder">
+        <dc:Bounds x="1380" y="1365" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP02_CalcDur_di" bpmnElement="ST_BP02_CalcDur">
+        <dc:Bounds x="1705" y="1365" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP02_SaveActivity_di" bpmnElement="ST_BP02_SaveActivity">
+        <dc:Bounds x="1705" y="1505" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP04_SaveCheckin_di" bpmnElement="ST_BP04_SaveCheckin">
+        <dc:Bounds x="2190" y="1365" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP02_RefreshDash_di" bpmnElement="ST_BP02_RefreshDash">
+        <dc:Bounds x="2190" y="1505" width="165" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_BP02_01_di" bpmnElement="Flow_BP02_01">
+        <di:waypoint x="301" y="1125" />
+        <di:waypoint x="410" y="1125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_02_di" bpmnElement="Flow_BP02_02">
+        <di:waypoint x="435" y="1150" />
+        <di:waypoint x="435" y="1178" />
+        <di:waypoint x="630" y="1178" />
+        <di:waypoint x="630" y="1205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="511" y="1156" width="82" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_03_di" bpmnElement="Flow_BP02_03">
+        <di:waypoint x="630" y="1285" />
+        <di:waypoint x="630" y="1365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_04_di" bpmnElement="Flow_BP02_04">
+        <di:waypoint x="630" y="1445" />
+        <di:waypoint x="630" y="1505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_05_di" bpmnElement="Flow_BP02_05">
+        <di:waypoint x="605" y="1530" />
+        <di:waypoint x="490" y="1530" />
+        <di:waypoint x="490" y="1245" />
+        <di:waypoint x="550" y="1245" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="446" y="1379" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_06_di" bpmnElement="Flow_BP02_06">
+        <di:waypoint x="630" y="1555" />
+        <di:waypoint x="630" y="1660" />
+        <di:waypoint x="1785" y="1660" />
+        <di:waypoint x="1785" y="1585" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1169" y="1638" width="76" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_07_di" bpmnElement="Flow_BP02_07">
+        <di:waypoint x="460" y="1125" />
+        <di:waypoint x="790" y="1125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="590" y="1103" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_08_di" bpmnElement="Flow_BP02_08">
+        <di:waypoint x="865" y="1165" />
+        <di:waypoint x="865" y="1365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_09_di" bpmnElement="Flow_BP02_09">
+        <di:waypoint x="940" y="1405" />
+        <di:waypoint x="980" y="1405" />
+        <di:waypoint x="980" y="1125" />
+        <di:waypoint x="1020" y="1125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_10_di" bpmnElement="Flow_BP02_10">
+        <di:waypoint x="1170" y="1125" />
+        <di:waypoint x="1240" y="1125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_11_di" bpmnElement="Flow_BP02_11">
+        <di:waypoint x="1265" y="1100" />
+        <di:waypoint x="1265" y="1005" />
+        <di:waypoint x="1350" y="1005" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1176" y="1038" width="82" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_12_di" bpmnElement="Flow_BP02_12">
+        <di:waypoint x="1520" y="1005" />
+        <di:waypoint x="1580" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_13_di" bpmnElement="Flow_BP02_13">
+        <di:waypoint x="1605" y="980" />
+        <di:waypoint x="1605" y="935" />
+        <di:waypoint x="1095" y="935" />
+        <di:waypoint x="1095" y="1085" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1270" y="915" width="160" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_14_di" bpmnElement="Flow_BP02_14">
+        <di:waypoint x="1630" y="1005" />
+        <di:waypoint x="1910" y="1005" />
+        <di:waypoint x="1910" y="1405" />
+        <di:waypoint x="1865" y="1405" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1781" y="1177" width="130" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_15_di" bpmnElement="Flow_BP02_15">
+        <di:waypoint x="1265" y="1150" />
+        <di:waypoint x="1265" y="1387" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1151" y="1250" width="112" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_16_di" bpmnElement="Flow_BP02_16">
+        <di:waypoint x="1283" y="1405" />
+        <di:waypoint x="1330" y="1405" />
+        <di:waypoint x="1330" y="1245" />
+        <di:waypoint x="1390" y="1245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_17_di" bpmnElement="Flow_BP02_17">
+        <di:waypoint x="1470" y="1285" />
+        <di:waypoint x="1470" y="1365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_18_di" bpmnElement="Flow_BP02_18">
+        <di:waypoint x="1470" y="1445" />
+        <di:waypoint x="1470" y="1580" />
+        <di:waypoint x="1095" y="1580" />
+        <di:waypoint x="1095" y="1165" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="966" y="1364" width="130" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_19_di" bpmnElement="Flow_BP02_19">
+        <di:waypoint x="1290" y="1125" />
+        <di:waypoint x="1715" y="1125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1464" y="1103" width="76" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_20_di" bpmnElement="Flow_BP02_20">
+        <di:waypoint x="1785" y="1165" />
+        <di:waypoint x="1785" y="1365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_21_di" bpmnElement="Flow_BP02_21">
+        <di:waypoint x="1785" y="1445" />
+        <di:waypoint x="1785" y="1505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_22_di" bpmnElement="Flow_BP02_22">
+        <di:waypoint x="1865" y="1545" />
+        <di:waypoint x="1975" y="1545" />
+        <di:waypoint x="1975" y="1125" />
+        <di:waypoint x="2040" y="1125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_23_di" bpmnElement="Flow_BP02_23">
+        <di:waypoint x="2065" y="1100" />
+        <di:waypoint x="2065" y="1015" />
+        <di:waypoint x="2190" y="1015" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2107" y="993" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_24_di" bpmnElement="Flow_BP02_24">
+        <di:waypoint x="2272" y="1055" />
+        <di:waypoint x="2272" y="1365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_25_di" bpmnElement="Flow_BP02_25">
+        <di:waypoint x="2272" y="1445" />
+        <di:waypoint x="2272" y="1505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_26_di" bpmnElement="Flow_BP02_26">
+        <di:waypoint x="2065" y="1150" />
+        <di:waypoint x="2065" y="1545" />
+        <di:waypoint x="2190" y="1545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1970" y="1339" width="94" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP02_27_di" bpmnElement="Flow_BP02_27">
+        <di:waypoint x="2355" y="1545" />
+        <di:waypoint x="2435" y="1545" />
+        <di:waypoint x="2435" y="1125" />
+        <di:waypoint x="2520" y="1125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_BP06_di" bpmnElement="Participant_BP06" isHorizontal="true">
+        <dc:Bounds x="140" y="1790" width="1560" height="480" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP06_Ergonomic_System_di" bpmnElement="Lane_Process_BP06_Ergonomic_System" isHorizontal="true">
+        <dc:Bounds x="170" y="2030" width="1530" height="240" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP06_Ergonomic_User_di" bpmnElement="Lane_Process_BP06_Ergonomic_User" isHorizontal="true">
+        <dc:Bounds x="170" y="1790" width="1530" height="240" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_BP06_di" bpmnElement="Start_BP06">
+        <dc:Bounds x="270" y="1882" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="219" y="1838" width="138" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP06_Load_di" bpmnElement="ST_BP06_Load">
+        <dc:Bounds x="375" y="2105" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP06_Action_di" bpmnElement="GW_BP06_Action" isMarkerVisible="true">
+        <dc:Bounds x="610" y="1875" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="668" y="1882" width="82" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP06_NewAssess_di" bpmnElement="UT_BP06_NewAssess">
+        <dc:Bounds x="760" y="1920" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP06_EditDel_di" bpmnElement="UT_BP06_EditDel">
+        <dc:Bounds x="995" y="1820" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP06_SaveNew_di" bpmnElement="ST_BP06_SaveNew">
+        <dc:Bounds x="760" y="2105" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP06_UpdDel_di" bpmnElement="ST_BP06_UpdDel">
+        <dc:Bounds x="995" y="2105" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP06_Refresh_di" bpmnElement="ST_BP06_Refresh">
+        <dc:Bounds x="1265" y="2105" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BP06_Done_di" bpmnElement="End_BP06_Done">
+        <dc:Bounds x="1535" y="1882" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1481" y="1838" width="144" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_BP06_01_di" bpmnElement="Flow_BP06_01">
+        <di:waypoint x="306" y="1900" />
+        <di:waypoint x="340" y="1900" />
+        <di:waypoint x="340" y="2145" />
+        <di:waypoint x="375" y="2145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_02_di" bpmnElement="Flow_BP06_02">
+        <di:waypoint x="535" y="2145" />
+        <di:waypoint x="570" y="2145" />
+        <di:waypoint x="570" y="1900" />
+        <di:waypoint x="610" y="1900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_03_di" bpmnElement="Flow_BP06_03">
+        <di:waypoint x="635" y="1925" />
+        <di:waypoint x="635" y="1960" />
+        <di:waypoint x="760" y="1960" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="653" y="1938" width="88" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_04_di" bpmnElement="Flow_BP06_04">
+        <di:waypoint x="635" y="1875" />
+        <di:waypoint x="635" y="1860" />
+        <di:waypoint x="995" y="1860" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="768" y="1838" width="94" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_05_di" bpmnElement="Flow_BP06_05">
+        <di:waypoint x="847" y="2000" />
+        <di:waypoint x="847" y="2105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_06_di" bpmnElement="Flow_BP06_06">
+        <di:waypoint x="1082" y="1900" />
+        <di:waypoint x="1082" y="2105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_07_di" bpmnElement="Flow_BP06_07">
+        <di:waypoint x="847" y="2185" />
+        <di:waypoint x="847" y="2230" />
+        <di:waypoint x="1352" y="2230" />
+        <di:waypoint x="1352" y="2185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_08_di" bpmnElement="Flow_BP06_08">
+        <di:waypoint x="1170" y="2145" />
+        <di:waypoint x="1265" y="2145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP06_09_di" bpmnElement="Flow_BP06_09">
+        <di:waypoint x="1440" y="2145" />
+        <di:waypoint x="1485" y="2145" />
+        <di:waypoint x="1485" y="1900" />
+        <di:waypoint x="1535" y="1900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_BP04_BP05_di" bpmnElement="Participant_BP04_BP05" isHorizontal="true">
+        <dc:Bounds x="140" y="2360" width="2060" height="570" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP04_BP05_DashboardHistory_System_di" bpmnElement="Lane_Process_BP04_BP05_DashboardHistory_System" isHorizontal="true">
+        <dc:Bounds x="170" y="2640" width="2030" height="290" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP04_BP05_DashboardHistory_User_di" bpmnElement="Lane_Process_BP04_BP05_DashboardHistory_User" isHorizontal="true">
+        <dc:Bounds x="170" y="2360" width="2030" height="280" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_BP04_di" bpmnElement="Start_BP04">
+        <dc:Bounds x="265" y="2482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="211" y="2438" width="144" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP04_Page_di" bpmnElement="GW_BP04_Page" isMarkerVisible="true">
+        <dc:Bounds x="420" y="2475" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="346" y="2521" width="68" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP04_Period_di" bpmnElement="UT_BP04_Period">
+        <dc:Bounds x="545" y="2525" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP05_Filter_di" bpmnElement="UT_BP05_Filter">
+        <dc:Bounds x="795" y="2410" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP05_Action_di" bpmnElement="GW_BP05_Action" isMarkerVisible="true">
+        <dc:Bounds x="1050" y="2475" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="987" y="2433" width="75" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP05_Detail_di" bpmnElement="UT_BP05_Detail">
+        <dc:Bounds x="1215" y="2540" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP05_EditDel_di" bpmnElement="UT_BP05_EditDel">
+        <dc:Bounds x="1450" y="2460" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP05_PDF_di" bpmnElement="UT_BP05_PDF">
+        <dc:Bounds x="1700" y="2380" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BP04_Done_di" bpmnElement="End_BP04_Done">
+        <dc:Bounds x="2070" y="2482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2019" y="2438" width="138" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP04_Agg_di" bpmnElement="ST_BP04_Agg">
+        <dc:Bounds x="545" y="2690" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP05_LoadList_di" bpmnElement="ST_BP05_LoadList">
+        <dc:Bounds x="795" y="2690" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP05_LoadDetail_di" bpmnElement="ST_BP05_LoadDetail">
+        <dc:Bounds x="1215" y="2690" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP05_SaveEditDel_di" bpmnElement="ST_BP05_SaveEditDel">
+        <dc:Bounds x="1450" y="2690" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP05_GenPDF_di" bpmnElement="ST_BP05_GenPDF">
+        <dc:Bounds x="1700" y="2690" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP04_Merge_di" bpmnElement="GW_BP04_Merge" isMarkerVisible="true">
+        <dc:Bounds x="1960" y="2820" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_BP04_01_di" bpmnElement="Flow_BP04_01">
+        <di:waypoint x="301" y="2500" />
+        <di:waypoint x="420" y="2500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_02_di" bpmnElement="Flow_BP04_02">
+        <di:waypoint x="445" y="2525" />
+        <di:waypoint x="445" y="2565" />
+        <di:waypoint x="545" y="2565" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="463" y="2543" width="64" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_03_di" bpmnElement="Flow_BP04_03">
+        <di:waypoint x="630" y="2605" />
+        <di:waypoint x="630" y="2690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_04_di" bpmnElement="Flow_BP04_04">
+        <di:waypoint x="630" y="2770" />
+        <di:waypoint x="630" y="2895" />
+        <di:waypoint x="1985" y="2895" />
+        <di:waypoint x="1985" y="2870" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1236" y="2873" width="142" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_05_di" bpmnElement="Flow_BP04_05">
+        <di:waypoint x="445" y="2475" />
+        <di:waypoint x="445" y="2450" />
+        <di:waypoint x="795" y="2450" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="714" y="2428" width="52" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_06_di" bpmnElement="Flow_BP04_06">
+        <di:waypoint x="877" y="2490" />
+        <di:waypoint x="877" y="2690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_07_di" bpmnElement="Flow_BP04_07">
+        <di:waypoint x="960" y="2730" />
+        <di:waypoint x="1000" y="2730" />
+        <di:waypoint x="1000" y="2500" />
+        <di:waypoint x="1050" y="2500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_08_di" bpmnElement="Flow_BP04_08">
+        <di:waypoint x="1075" y="2525" />
+        <di:waypoint x="1075" y="2580" />
+        <di:waypoint x="1215" y="2580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1104" y="2558" width="82" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_09_di" bpmnElement="Flow_BP04_09">
+        <di:waypoint x="1100" y="2500" />
+        <di:waypoint x="1450" y="2500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1274" y="2478" width="82" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_10_di" bpmnElement="Flow_BP04_10">
+        <di:waypoint x="1075" y="2475" />
+        <di:waypoint x="1075" y="2420" />
+        <di:waypoint x="1700" y="2420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1472" y="2398" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_11_di" bpmnElement="Flow_BP04_11">
+        <di:waypoint x="1290" y="2620" />
+        <di:waypoint x="1290" y="2690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_12_di" bpmnElement="Flow_BP04_12">
+        <di:waypoint x="1532" y="2540" />
+        <di:waypoint x="1532" y="2690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_13_di" bpmnElement="Flow_BP04_13">
+        <di:waypoint x="1780" y="2460" />
+        <di:waypoint x="1780" y="2690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_14_di" bpmnElement="Flow_BP04_14">
+        <di:waypoint x="1290" y="2770" />
+        <di:waypoint x="1290" y="2845" />
+        <di:waypoint x="1960" y="2845" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_15_di" bpmnElement="Flow_BP04_15">
+        <di:waypoint x="1532" y="2770" />
+        <di:waypoint x="1532" y="2795" />
+        <di:waypoint x="1985" y="2795" />
+        <di:waypoint x="1985" y="2820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_16_di" bpmnElement="Flow_BP04_16">
+        <di:waypoint x="1860" y="2730" />
+        <di:waypoint x="1985" y="2730" />
+        <di:waypoint x="1985" y="2820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP04_17_di" bpmnElement="Flow_BP04_17">
+        <di:waypoint x="2010" y="2845" />
+        <di:waypoint x="2040" y="2845" />
+        <di:waypoint x="2040" y="2500" />
+        <di:waypoint x="2070" y="2500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_BP07_di" bpmnElement="Participant_BP07" isHorizontal="true">
+        <dc:Bounds x="140" y="3020" width="1920" height="660" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP07_Profile_System_di" bpmnElement="Lane_Process_BP07_Profile_System" isHorizontal="true">
+        <dc:Bounds x="170" y="3320" width="1890" height="360" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Process_BP07_Profile_User_di" bpmnElement="Lane_Process_BP07_Profile_User" isHorizontal="true">
+        <dc:Bounds x="170" y="3020" width="1890" height="300" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_BP07_di" bpmnElement="Start_BP07">
+        <dc:Bounds x="265" y="3152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="221" y="3108" width="124" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP07_Load_di" bpmnElement="ST_BP07_Load">
+        <dc:Bounds x="365" y="3365" width="155" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP07_Section_di" bpmnElement="GW_BP07_Section" isMarkerVisible="true">
+        <dc:Bounds x="605" y="3145" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="582" y="3203" width="96" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP07_EditProfile_di" bpmnElement="UT_BP07_EditProfile">
+        <dc:Bounds x="775" y="3130" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP07_EditPrefs_di" bpmnElement="UT_BP07_EditPrefs">
+        <dc:Bounds x="1115" y="3130" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_BP07_ResetDefault_di" bpmnElement="UT_BP07_ResetDefault">
+        <dc:Bounds x="1470" y="3130" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BP07_Done_di" bpmnElement="End_BP07_Done">
+        <dc:Bounds x="1920" y="3152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1866" y="3108" width="144" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP07_ValProfile_di" bpmnElement="ST_BP07_ValProfile">
+        <dc:Bounds x="775" y="3365" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP07_ProfValid_di" bpmnElement="GW_BP07_ProfValid" isMarkerVisible="true">
+        <dc:Bounds x="832" y="3480" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="890" y="3487" width="62" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP07_SaveProfile_di" bpmnElement="ST_BP07_SaveProfile">
+        <dc:Bounds x="775" y="3565" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP07_ValPrefs_di" bpmnElement="ST_BP07_ValPrefs">
+        <dc:Bounds x="1115" y="3365" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_BP07_PrefsValid_di" bpmnElement="GW_BP07_PrefsValid" isMarkerVisible="true">
+        <dc:Bounds x="1177" y="3480" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1235" y="3487" width="62" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP07_ResetDB_di" bpmnElement="ST_BP07_ResetDB">
+        <dc:Bounds x="1470" y="3365" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_BP07_ApplyPrefs_di" bpmnElement="ST_BP07_ApplyPrefs">
+        <dc:Bounds x="1460" y="3565" width="185" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_BP07_01_di" bpmnElement="Flow_BP07_01">
+        <di:waypoint x="301" y="3170" />
+        <di:waypoint x="330" y="3170" />
+        <di:waypoint x="330" y="3405" />
+        <di:waypoint x="365" y="3405" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_02_di" bpmnElement="Flow_BP07_02">
+        <di:waypoint x="520" y="3405" />
+        <di:waypoint x="550" y="3405" />
+        <di:waypoint x="550" y="3170" />
+        <di:waypoint x="605" y="3170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_03_di" bpmnElement="Flow_BP07_03">
+        <di:waypoint x="655" y="3170" />
+        <di:waypoint x="695" y="3170" />
+        <di:waypoint x="695" y="3102" />
+        <di:waypoint x="857" y="3102" />
+        <di:waypoint x="857" y="3130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="738" y="3080" width="76" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_04_di" bpmnElement="Flow_BP07_04">
+        <di:waypoint x="630" y="3145" />
+        <di:waypoint x="630" y="3072" />
+        <di:waypoint x="1202" y="3072" />
+        <di:waypoint x="1202" y="3130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="986" y="3050" width="160" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_05_di" bpmnElement="Flow_BP07_05">
+        <di:waypoint x="630" y="3145" />
+        <di:waypoint x="630" y="3044" />
+        <di:waypoint x="1552" y="3044" />
+        <di:waypoint x="1552" y="3130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1367" y="3022" width="88" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_06_di" bpmnElement="Flow_BP07_06">
+        <di:waypoint x="857" y="3210" />
+        <di:waypoint x="857" y="3365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_07_di" bpmnElement="Flow_BP07_07">
+        <di:waypoint x="857" y="3445" />
+        <di:waypoint x="857" y="3480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_08_di" bpmnElement="Flow_BP07_08">
+        <di:waypoint x="832" y="3505" />
+        <di:waypoint x="730" y="3505" />
+        <di:waypoint x="730" y="3170" />
+        <di:waypoint x="775" y="3170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="686" y="3329" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_09_di" bpmnElement="Flow_BP07_09">
+        <di:waypoint x="857" y="3530" />
+        <di:waypoint x="857" y="3565" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="853" y="3537" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_10_di" bpmnElement="Flow_BP07_10">
+        <di:waypoint x="857" y="3645" />
+        <di:waypoint x="857" y="3662" />
+        <di:waypoint x="1938" y="3662" />
+        <di:waypoint x="1938" y="3188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_11_di" bpmnElement="Flow_BP07_11">
+        <di:waypoint x="1202" y="3210" />
+        <di:waypoint x="1202" y="3365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_12_di" bpmnElement="Flow_BP07_12">
+        <di:waypoint x="1202" y="3445" />
+        <di:waypoint x="1202" y="3480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_13_di" bpmnElement="Flow_BP07_13">
+        <di:waypoint x="1177" y="3505" />
+        <di:waypoint x="1060" y="3505" />
+        <di:waypoint x="1060" y="3170" />
+        <di:waypoint x="1115" y="3170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1016" y="3329" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_14_di" bpmnElement="Flow_BP07_14">
+        <di:waypoint x="1202" y="3530" />
+        <di:waypoint x="1202" y="3605" />
+        <di:waypoint x="1460" y="3605" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1324" y="3583" width="94" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_15_di" bpmnElement="Flow_BP07_15">
+        <di:waypoint x="1552" y="3210" />
+        <di:waypoint x="1552" y="3365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_16_di" bpmnElement="Flow_BP07_16">
+        <di:waypoint x="1552" y="3445" />
+        <di:waypoint x="1552" y="3565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BP07_17_di" bpmnElement="Flow_BP07_17">
+        <di:waypoint x="1645" y="3605" />
+        <di:waypoint x="1815" y="3605" />
+        <di:waypoint x="1815" y="3170" />
+        <di:waypoint x="1920" y="3170" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
