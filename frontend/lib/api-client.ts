@@ -5,6 +5,16 @@ export const API_BASE_URL =
 
 const PUBLIC_PATHS = ["/", "/login", "/register", "/lupa-password"];
 
+function isPublicPath(pathname: string): boolean {
+  const normalized =
+    pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return PUBLIC_PATHS.some((path) =>
+    path === "/"
+      ? normalized === "/"
+      : normalized === path || normalized.startsWith(`${path}/`),
+  );
+}
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -25,13 +35,15 @@ apiClient.interceptors.response.use(
       requestUrl.includes("/auth/me") ||
       requestUrl.includes("/auth/login") ||
       requestUrl.includes("/auth/register") ||
-      requestUrl.includes("/auth/logout");
+      requestUrl.includes("/auth/logout") ||
+      requestUrl.includes("/auth/forgot-password") ||
+      requestUrl.includes("/auth/reset-password");
 
     if (
       status === 401 &&
       !isAuthProbeOrSubmit &&
       typeof window !== "undefined" &&
-      !PUBLIC_PATHS.includes(window.location.pathname)
+      !isPublicPath(window.location.pathname)
     ) {
       window.location.replace("/login");
     }

@@ -66,6 +66,7 @@ export interface DashboardSummaryResponse {
         points: Array<{
           id: string;
           label: string;
+          startedAt?: string | null;
           durationSeconds: number;
           durationMinutes: number;
           category: string;

@@ -64,6 +64,18 @@ function formatDurationId(totalSeconds: number): string {
   return m > 0 ? `${h}j ${m}m` : `${h}j`;
 }
 
+function formatDateLongId(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (Number.isNaN(dt.getTime())) return dateStr;
+  return dt.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 function getCategoryLabel(code: string): string {
   return ACTIVITY_CATEGORY_LABELS[code as ActivityCategory] ?? code;
 }
@@ -366,7 +378,12 @@ export class DashboardService {
             ? Math.round((stat.durationSeconds / totalDurationSeconds) * 100)
             : 0,
       }))
-      .sort((a, b) => b.durationSeconds - a.durationSeconds);
+      .sort(
+        (a, b) =>
+          b.durationSeconds - a.durationSeconds ||
+          b.count - a.count ||
+          a.code.localeCompare(b.code),
+      );
 
     const byDevice = Array.from(deviceMap.entries())
       .map(([code, stat]) => ({
@@ -378,7 +395,12 @@ export class DashboardService {
             ? Math.round((stat.durationSeconds / totalDurationSeconds) * 100)
             : 0,
       }))
-      .sort((a, b) => b.durationSeconds - a.durationSeconds);
+      .sort(
+        (a, b) =>
+          b.durationSeconds - a.durationSeconds ||
+          b.count - a.count ||
+          a.code.localeCompare(b.code),
+      );
 
     const dominantCategory = byCategory[0] ?? null;
     const dominantDeviceByCount =
@@ -394,7 +416,9 @@ export class DashboardService {
         }))
         .sort(
           (a, b) =>
-            b.count - a.count || b.durationSeconds - a.durationSeconds,
+            b.count - a.count ||
+            b.durationSeconds - a.durationSeconds ||
+            a.code.localeCompare(b.code),
         )[0] ?? null;
 
     // 3. Previous period comparison
@@ -436,6 +460,7 @@ export class DashboardService {
           points: Array<{
             id: string;
             label: string;
+            startedAt: string | null;
             durationSeconds: number;
             durationMinutes: number;
             category: string;
@@ -464,6 +489,7 @@ export class DashboardService {
         points: timedActivities.map((a) => ({
           id: a.id_activity,
           label: a.started_at ? formatClockLocal(a.started_at) : '-',
+          startedAt: a.started_at ? a.started_at.toISOString() : null,
           durationSeconds: a.duration_seconds,
           durationMinutes: Math.round((a.duration_seconds / 60) * 10) / 10,
           category: a.category,
@@ -540,7 +566,7 @@ export class DashboardService {
           (a, b) => b[1].durationSeconds - a[1].durationSeconds,
         )[0];
         if (peakDay) {
-          secondDesc = `Durasi harian tertinggi tercatat pada ${peakDay[0]} (${formatDurationId(peakDay[1].durationSeconds)}) dari ${activeDaysCount} hari aktif.`;
+          secondDesc = `Durasi harian tertinggi tercatat pada ${formatDateLongId(peakDay[0])} (${formatDurationId(peakDay[1].durationSeconds)}) dari ${activeDaysCount} hari aktif.`;
         }
       }
       insightItems.push({

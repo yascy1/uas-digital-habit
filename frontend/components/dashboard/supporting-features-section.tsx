@@ -16,7 +16,16 @@ import type {
   DashboardSummaryResponse,
   DiscomfortAreaStat,
 } from "@/lib/dashboard-api";
-import { formatDateLongId } from "@/lib/utils";
+
+function formatIsoDateLongLocal(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso.slice(0, 10);
+  return dt.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
 
 function formatDiscomfortBreakdown(stat: DiscomfortAreaStat): string {
   const parts: string[] = [];
@@ -300,7 +309,7 @@ export function SupportingFeaturesSection({
               </div>
               <p className="text-xs text-slate-500">
                 {latestErgonomic
-                  ? `Terakhir diisi ${formatDateLongId(latestErgonomic.assessedAt.slice(0, 10))}. Evaluasi mandiri non-medis.`
+                  ? `Terakhir diisi ${formatIsoDateLongLocal(latestErgonomic.assessedAt)}. Evaluasi mandiri non-medis.`
                   : "Checklist 8 kebiasaan ergonomi ruang kerja (OSHA), opsional dan terpisah dari sesi layar."}
               </p>
             </div>

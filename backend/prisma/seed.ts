@@ -31,16 +31,32 @@ const IDS = {
 } as const;
 
 function dateOnlyDaysAgo(daysAgo: number): Date {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - daysAgo);
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
+  const now = new Date();
+  const local = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - daysAgo,
+  );
+  return new Date(
+    Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()),
+  );
 }
 
-function dateTimeDaysAgo(daysAgo: number, hourUtc: number, minuteUtc = 0): Date {
-  const d = dateOnlyDaysAgo(daysAgo);
-  d.setUTCHours(hourUtc, minuteUtc, 0, 0);
-  return d;
+function dateTimeDaysAgo(
+  daysAgo: number,
+  hourLocal: number,
+  minuteLocal = 0,
+): Date {
+  const now = new Date();
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - daysAgo,
+    hourLocal,
+    minuteLocal,
+    0,
+    0,
+  );
 }
 
 async function main() {
@@ -92,10 +108,10 @@ async function main() {
       category: 'BELAJAR_KERJA',
       device: 'LAPTOP',
       activity_date: dateOnlyDaysAgo(0),
-      started_at: dateTimeDaysAgo(0, 1, 0),
-      ended_at: dateTimeDaysAgo(0, 2, 40),
+      started_at: dateTimeDaysAgo(0, 9, 0),
+      ended_at: dateTimeDaysAgo(0, 10, 40),
       paused_at: null,
-      last_heartbeat_at: dateTimeDaysAgo(0, 2, 40),
+      last_heartbeat_at: dateTimeDaysAgo(0, 10, 40),
       paused_seconds: 600, // 10 min pause -> 90 min net = 5400s
       duration_seconds: 5400,
       notes: 'Mengerjakan tugas pemrograman web dan review PRD.',
@@ -124,10 +140,10 @@ async function main() {
       category: 'BELAJAR_KERJA',
       device: 'DESKTOP_PC',
       activity_date: dateOnlyDaysAgo(2),
-      started_at: dateTimeDaysAgo(2, 6, 0),
-      ended_at: dateTimeDaysAgo(2, 8, 5),
+      started_at: dateTimeDaysAgo(2, 14, 0),
+      ended_at: dateTimeDaysAgo(2, 16, 5),
       paused_at: null,
-      last_heartbeat_at: dateTimeDaysAgo(2, 8, 5),
+      last_heartbeat_at: dateTimeDaysAgo(2, 16, 5),
       paused_seconds: 300, // 5 min pause -> 120 min net = 7200s
       duration_seconds: 7200,
       notes: 'Implementasi ERD dan desain diagram BPMN.',
@@ -156,10 +172,10 @@ async function main() {
       category: 'GAMING',
       device: 'LAPTOP',
       activity_date: dateOnlyDaysAgo(5),
-      started_at: dateTimeDaysAgo(5, 13, 0),
-      ended_at: dateTimeDaysAgo(5, 14, 15),
+      started_at: dateTimeDaysAgo(5, 19, 0),
+      ended_at: dateTimeDaysAgo(5, 20, 15),
       paused_at: null,
-      last_heartbeat_at: dateTimeDaysAgo(5, 14, 15),
+      last_heartbeat_at: dateTimeDaysAgo(5, 20, 15),
       paused_seconds: 0,
       duration_seconds: 4500, // 1j 15m
       notes: 'Bermain game santai akhir pekan.',
@@ -201,32 +217,32 @@ async function main() {
       id_reminder: IDS.rem1,
       id_activity: IDS.actTimerToday,
       reminder_type: ReminderType.EYE_20_20_20,
-      triggered_at: dateTimeDaysAgo(0, 1, 20),
-      responded_at: dateTimeDaysAgo(0, 1, 21),
+      triggered_at: dateTimeDaysAgo(0, 9, 20),
+      responded_at: dateTimeDaysAgo(0, 9, 21),
       response_status: ReminderResponseStatus.COMPLETED,
     },
     {
       id_reminder: IDS.rem2,
       id_activity: IDS.actTimerToday,
       reminder_type: ReminderType.STRETCH,
-      triggered_at: dateTimeDaysAgo(0, 1, 45),
-      responded_at: dateTimeDaysAgo(0, 1, 46),
+      triggered_at: dateTimeDaysAgo(0, 9, 45),
+      responded_at: dateTimeDaysAgo(0, 9, 46),
       response_status: ReminderResponseStatus.SNOOZED,
     },
     {
       id_reminder: IDS.rem3,
       id_activity: IDS.actTimer2DaysAgo,
       reminder_type: ReminderType.EYE_20_20_20,
-      triggered_at: dateTimeDaysAgo(2, 6, 20),
-      responded_at: dateTimeDaysAgo(2, 6, 21),
+      triggered_at: dateTimeDaysAgo(2, 14, 20),
+      responded_at: dateTimeDaysAgo(2, 14, 21),
       response_status: ReminderResponseStatus.COMPLETED,
     },
     {
       id_reminder: IDS.rem4,
       id_activity: IDS.actTimer5DaysAgo,
       reminder_type: ReminderType.STRETCH,
-      triggered_at: dateTimeDaysAgo(5, 13, 45),
-      responded_at: dateTimeDaysAgo(5, 13, 46),
+      triggered_at: dateTimeDaysAgo(5, 19, 45),
+      responded_at: dateTimeDaysAgo(5, 19, 46),
       response_status: ReminderResponseStatus.SKIPPED,
     },
   ];
@@ -248,7 +264,7 @@ async function main() {
       neck_discomfort: 1,
       back_discomfort: 0,
       notes: 'Mata sedikit lelah setelah membaca spesifikasi panjang.',
-      created_at: dateTimeDaysAgo(0, 2, 42),
+      created_at: dateTimeDaysAgo(0, 10, 42),
     },
     {
       id_checkin: IDS.checkin2,
@@ -257,7 +273,7 @@ async function main() {
       neck_discomfort: 1,
       back_discomfort: 1,
       notes: 'Sesi cukup panjang, perlu tambah jeda peregangan.',
-      created_at: dateTimeDaysAgo(2, 8, 8),
+      created_at: dateTimeDaysAgo(2, 16, 8),
     },
     {
       id_checkin: IDS.checkin3,
@@ -266,7 +282,7 @@ async function main() {
       neck_discomfort: 0,
       back_discomfort: 0,
       notes: 'Nyaman tanpa keluhan berarti.',
-      created_at: dateTimeDaysAgo(3, 12, 0),
+      created_at: dateTimeDaysAgo(3, 20, 0),
     },
   ];
 
@@ -300,7 +316,7 @@ async function main() {
       wrist_neutral_ok: false,
       applied_count: 6,
       notes: 'Perlu menambah stand laptop agar bagian atas layar sejajar mata dan wrist rest.',
-      assessed_at: dateTimeDaysAgo(1, 3, 0),
+      assessed_at: dateTimeDaysAgo(1, 11, 0),
     },
   });
 

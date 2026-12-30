@@ -40,6 +40,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: ${BACKEND_PORT:-3001}
+      TZ: ${TZ:-Asia/Makassar}
       DATABASE_URL: postgresql://${POSTGRES_USER:-digital_habit}:${POSTGRES_PASSWORD:-digital_habit_pass}@postgres:5432/${POSTGRES_DB:-digital_habit}?schema=public
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       JWT_SECRET: ${JWT_SECRET:-digital-habit-dev-jwt-secret-change-in-prod}

@@ -21,11 +21,13 @@ export function MobileNav() {
     setLoggingOut(true);
     try {
       await logout();
-      setLogoutDialogOpen(false);
       toast.success("Anda telah keluar dari sesi.");
-      router.replace("/login");
+    } catch {
+      toast.info("Sesi lokal diakhiri. Silakan masuk kembali.");
     } finally {
+      setLogoutDialogOpen(false);
       setLoggingOut(false);
+      router.replace("/login");
     }
   }
 

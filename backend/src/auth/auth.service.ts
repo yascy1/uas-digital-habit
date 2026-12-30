@@ -4,7 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { User, UserPreference } from '@prisma/client';
+import { Prisma, type User, type UserPreference } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthenticatedUser, JwtPayload } from './auth.types.js';
@@ -69,33 +69,46 @@ export class AuthService {
     const passwordHash = await argon2.hash(dto.password);
 
     // Atomic transaction: create user + default user_preferences (BR-01.3)
-    const createdUser = await this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          full_name: fullName,
-          email: normalizedEmail,
-          password_hash: passwordHash,
-          avatar_url: null,
-          banner_theme: 'blue',
-        },
-      });
+    let createdUser: User & { preferences: UserPreference };
+    try {
+      createdUser = await this.prisma.$transaction(async (tx) => {
+        const user = await tx.user.create({
+          data: {
+            full_name: fullName,
+            email: normalizedEmail,
+            password_hash: passwordHash,
+            avatar_url: null,
+            banner_theme: 'blue',
+          },
+        });
 
-      const preferences = await tx.userPreference.create({
-        data: {
-          id_user: user.id_user,
-          daily_target_enabled: false,
-          daily_target_minutes: null,
-          eye_reminder_enabled: true,
-          eye_reminder_interval_min: 20,
-          stretch_reminder_enabled: true,
-          stretch_reminder_interval_min: 45,
-          snooze_duration_min: 5,
-          sound_enabled: true,
-        },
-      });
+        const preferences = await tx.userPreference.create({
+          data: {
+            id_user: user.id_user,
+            daily_target_enabled: false,
+            daily_target_minutes: null,
+            eye_reminder_enabled: true,
+            eye_reminder_interval_min: 20,
+            stretch_reminder_enabled: true,
+            stretch_reminder_interval_min: 45,
+            snooze_duration_min: 5,
+            sound_enabled: true,
+          },
+        });
 
-      return { ...user, preferences };
-    });
+        return { ...user, preferences };
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'Email sudah terdaftar. Silakan gunakan email lain atau masuk.',
+        );
+      }
+      throw error;
+    }
 
     const token = await this.signToken(createdUser.id_user, createdUser.email);
     return {

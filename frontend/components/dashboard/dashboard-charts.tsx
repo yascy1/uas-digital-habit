@@ -22,7 +22,7 @@ import {
   getDeviceLabel,
 } from "@/lib/constants/activity";
 import type { DashboardSummaryResponse } from "@/lib/dashboard-api";
-import { cn, formatDurationSeconds } from "@/lib/utils";
+import { cn, formatClockTime, formatDurationSeconds } from "@/lib/utils";
 
 const CATEGORY_COLORS: Record<string, string> = {
   BELAJAR_KERJA: "#10B981",
@@ -41,10 +41,9 @@ const DEVICE_COLORS: Record<string, string> = {
 };
 
 function formatYAxisMinutes(minutes: number): string {
-  if (minutes <= 0) return "0";
-  if (minutes < 60) return `${Math.round(minutes)}m`;
-  const hours = minutes / 60;
-  return Number.isInteger(hours) ? `${hours}j` : `${hours.toFixed(1)}j`;
+  const safeMinutes = Math.max(0, Math.round(minutes));
+  if (safeMinutes <= 0) return "0";
+  return formatDurationSeconds(safeMinutes * 60);
 }
 
 export function DashboardCharts({
@@ -72,6 +71,14 @@ export function DashboardCharts({
   const targetDailyMin = summary.kpi.target.enabled
     ? summary.kpi.target.dailyTargetMinutes
     : null;
+
+  const sessionChartPoints =
+    summary.trend.mode === "sessions"
+      ? summary.trend.points.map((point) => ({
+          ...point,
+          label: formatClockTime(point.startedAt ?? null) ?? point.label,
+        }))
+      : [];
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -241,7 +248,7 @@ export function DashboardCharts({
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
-                      data={summary.trend.points}
+                      data={sessionChartPoints}
                       margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
                     >
                       <CartesianGrid
@@ -256,6 +263,7 @@ export function DashboardCharts({
                         tickLine={false}
                       />
                       <YAxis
+                        allowDecimals={false}
                         tickFormatter={formatYAxisMinutes}
                         tick={{ fontSize: 11, fill: "#64748b" }}
                         axisLine={false}
@@ -298,6 +306,10 @@ export function DashboardCharts({
                 )}
               </>
             )
+          ) : summary.kpi.totalActivities === 0 ? (
+            <div className="flex h-52 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-6 text-center text-xs text-slate-500">
+              Belum ada aktivitas tercatat pada periode ini.
+            </div>
           ) : (
             <div className="h-52 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -318,6 +330,7 @@ export function DashboardCharts({
                     interval={summary.period.type === "monthly" ? 4 : 0}
                   />
                   <YAxis
+                    allowDecimals={false}
                     tickFormatter={formatYAxisMinutes}
                     tick={{ fontSize: 11, fill: "#64748b" }}
                     axisLine={false}

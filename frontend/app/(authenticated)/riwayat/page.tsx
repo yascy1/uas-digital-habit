@@ -111,6 +111,14 @@ export default function RiwayatPage() {
     })
       .then((res) => {
         if (!active) return;
+        if (
+          res.meta.total > 0 &&
+          res.data.length === 0 &&
+          page > res.meta.totalPages
+        ) {
+          setPage(res.meta.totalPages);
+          return;
+        }
         setItems(res.data);
         setMeta(res.meta);
         setErrorMsg(null);
@@ -234,7 +242,10 @@ export default function RiwayatPage() {
               {searchInput && (
                 <button
                   type="button"
-                  onClick={() => setSearchInput("")}
+                  onClick={() => {
+                    setSearchInput("");
+                    setPage(1);
+                  }}
                   aria-label="Hapus pencarian"
                   className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
                 >

@@ -366,7 +366,10 @@ export default function InputAktivitasPage() {
                           max={24}
                           className="h-10 w-20 text-center font-semibold tabular-nums"
                           {...register("durationHours", {
-                            valueAsNumber: true,
+                            setValueAs: (v: unknown) =>
+                              v === "" || v === null || v === undefined
+                                ? 0
+                                : Number(v),
                           })}
                         />
                         <span className="text-xs font-medium text-slate-500">
@@ -381,7 +384,10 @@ export default function InputAktivitasPage() {
                           max={59}
                           className="h-10 w-20 text-center font-semibold tabular-nums"
                           {...register("durationMinutes", {
-                            valueAsNumber: true,
+                            setValueAs: (v: unknown) =>
+                              v === "" || v === null || v === undefined
+                                ? 0
+                                : Number(v),
                           })}
                         />
                         <span className="text-xs font-medium text-slate-500">
@@ -512,7 +518,7 @@ export default function InputAktivitasPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Tanggal</span>
                     <span className="font-semibold tabular-nums text-slate-800">
-                      {watchedDate}
+                      {formatDateLongId(watchedDate)}
                     </span>
                   </div>
                 </div>

@@ -326,14 +326,13 @@ export default function DashboardPage() {
                   </p>
                 )}
 
-                {summary.period.type !== "daily" &&
-                  summary.period.isOngoing && (
-                    <p className="text-[11px] font-semibold text-[#2563EB] tabular-nums">
-                      Periode masih berjalan (hari ke-
-                      {summary.period.elapsedDays} dari{" "}
-                      {summary.period.totalDays})
-                    </p>
-                  )}
+                {summary.period.isOngoing && (
+                  <p className="text-[11px] font-semibold text-[#2563EB] tabular-nums">
+                    {summary.period.type === "daily"
+                      ? "Hari ini (periode masih berjalan)"
+                      : `Periode masih berjalan (hari ke-${summary.period.elapsedDays} dari ${summary.period.totalDays})`}
+                  </p>
+                )}
 
                 <div className="flex items-center gap-1 text-[11px] text-slate-500 tabular-nums">
                   {summary.kpi.comparison.direction === "up" ? (
