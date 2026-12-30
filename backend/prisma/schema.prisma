@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EntryMethod {
+  MANUAL
+  TIMER
+}
+
+enum SessionStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum ReminderType {
+  EYE_20_20_20
+  STRETCH
+}
+
+enum ReminderResponseStatus {
+  COMPLETED
+  SNOOZED
+  SKIPPED
+  IGNORED
+}
+
+model User {
+  id_user       String   @id @default(uuid()) @db.Uuid
+  full_name     String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(150)
+  password_hash String   @db.VarChar(255)
+  avatar_url    String?  @db.Text
+  banner_theme  String   @default("blue") @db.VarChar(50)
+  created_at    DateTime @default(now()) @db.Timestamptz
+  updated_at    DateTime @updatedAt @db.Timestamptz
+
+  preferences           UserPreference?
+  password_reset_tokens PasswordResetToken[]
+  screen_activities     ScreenActivity[]
+  ergonomic_assessments ErgonomicAssessment[]
+
+  @@map("users")
+}
+
+model UserPreference {
+  id_preference                String   @id @default(uuid()) @db.Uuid
+  id_user                      String   @unique @db.Uuid
+  daily_target_enabled         Boolean  @default(false)
+  daily_target_minutes         Int?
+  eye_reminder_enabled         Boolean  @default(true)
+  eye_reminder_interval_min    Int      @default(20)
+  stretch_reminder_enabled     Boolean  @default(true)
+  stretch_reminder_interval_min Int     @default(45)
+  snooze_duration_min          Int      @default(5)
+  sound_enabled                Boolean  @default(true)
+  updated_at                   DateTime @updatedAt @db.Timestamptz
+
+  user User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model PasswordResetToken {
+  id_token   String    @id @default(uuid()) @db.Uuid
+  id_user    String    @db.Uuid
+  token_hash String    @unique @db.VarChar(255)
+  expires_at DateTime  @db.Timestamptz
+  used_at    DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+
+  @@index([id_user])
+  @@map("password_reset_tokens")
+}
+
+model ScreenActivity {
+  id_activity       String        @id @default(uuid()) @db.Uuid
+  id_user           String        @db.Uuid
+  entry_method      EntryMethod
+  session_status    SessionStatus
+  category          String        @db.VarChar(50)
+  device            String        @db.VarChar(50)
+  activity_date     DateTime      @db.Date
+  started_at        DateTime?     @db.Timestamptz
+  ended_at          DateTime?     @db.Timestamptz
+  paused_at         DateTime?     @db.Timestamptz
+  last_heartbeat_at DateTime?     @db.Timestamptz
+  paused_seconds    Int           @default(0)
+  duration_seconds  Int           @default(0)
+  notes             String?       @db.Text
+  created_at        DateTime      @default(now()) @db.Timestamptz
+  updated_at        DateTime      @updatedAt @db.Timestamptz
+
+  user                     User                    @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+  break_reminders          BreakReminder[]
+  physical_comfort_checkin PhysicalComfortCheckin?
+
+  @@index([id_user, activity_date])
+  @@index([id_user, session_status])
+  @@map("screen_activities")
+}
+
+model BreakReminder {
+  id_reminder     String                 @id @default(uuid()) @db.Uuid
+  id_activity     String                 @db.Uuid
+  reminder_type   ReminderType
+  triggered_at    DateTime               @db.Timestamptz
+  responded_at    DateTime?              @db.Timestamptz
+  response_status ReminderResponseStatus
+
+  activity ScreenActivity @relation(fields: [id_activity], references: [id_activity], onDelete: Cascade)
+
+  @@index([id_activity])
+  @@map("break_reminders")
+}
+
+model PhysicalComfortCheckin {
+  id_checkin      String   @id @default(uuid()) @db.Uuid
+  id_activity     String   @unique @db.Uuid
+  eye_discomfort  Int      @db.SmallInt
+  neck_discomfort Int      @db.SmallInt
+  back_discomfort Int      @db.SmallInt
+  notes           String?  @db.Text
+  created_at      DateTime @default(now()) @db.Timestamptz
+
+  activity ScreenActivity @relation(fields: [id_activity], references: [id_activity], onDelete: Cascade)
+
+  @@map("physical_comfort_checkins")
+}
+
+model ErgonomicAssessment {
+  id_assessment        String   @id @default(uuid()) @db.Uuid
+  id_user              String   @db.Uuid
+  monitor_distance_ok  Boolean
+  monitor_height_ok    Boolean
+  back_support_ok      Boolean
+  feet_flat_ok         Boolean
+  shoulder_elbow_ok    Boolean
+  room_lighting_ok     Boolean
+  screen_brightness_ok Boolean
+  wrist_neutral_ok     Boolean
+  applied_count        Int      @db.SmallInt
+  notes                String?  @db.Text
+  assessed_at          DateTime @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+
+  @@index([id_user, assessed_at])
+  @@map("ergonomic_assessments")
+}
